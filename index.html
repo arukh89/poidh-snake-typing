@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snake Battle Typing — a typing game for kids</title>
+<meta name="description" content="A gentle, kid-friendly typing game: type the letters and words to stop the silly snakes! Built for poidh bounty #1573.">
+<meta property="og:title" content="Snake Battle Typing — type to beat the snakes!">
+<meta property="og:description" content="A beginner-friendly typing game for kids. Start with single letters, grow to big words, and battle the boss snake! Built for poidh bounty #1573.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://poidh-snake-typing.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="og.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="game-shell">
+  <header class="hud" aria-label="Game status">
+    <div class="hud-item hud-level">Level <span id="levelValue">1</span></div>
+    <div class="hud-item">Score <span id="scoreValue">0</span></div>
+    <div class="hud-item">Stars <span id="starsValue">0</span> <span class="star-icon" aria-hidden="true">★</span></div>
+    <div class="hud-item hud-hearts" id="heartsValue" aria-label="Hearts remaining"></div>
+    <div class="hud-buttons">
+      <button id="pauseBtn" class="small-btn" type="button" disabled>Pause</button>
+      <button id="soundBtn" class="small-btn" type="button" aria-pressed="true">Sound: On</button>
+      <button id="keyboardBtn" class="small-btn" type="button" aria-pressed="true">Keys: Show</button>
+    </div>
+  </header>
+
+  <section id="playfield" class="playfield" aria-label="Snake battle play area">
+    <div class="sky-decor" aria-hidden="true">
+      <span class="cloud cloud-a"></span>
+      <span class="cloud cloud-b"></span>
+      <span class="cloud cloud-c"></span>
+    </div>
+    <div id="snakeLayer" class="snake-layer"></div>
+    <div id="effectLayer" class="effect-layer" aria-hidden="true"></div>
+    <div class="player-zone" aria-hidden="true">
+      <div class="player-shield">
+        <svg viewBox="0 0 120 120" class="player-svg" role="img" aria-label="Your friendly shield">
+          <circle cx="60" cy="58" r="46" fill="#ffd93d" stroke="#e0a800" stroke-width="5"/>
+          <circle cx="44" cy="52" r="6" fill="#333"/>
+          <circle cx="76" cy="52" r="6" fill="#333"/>
+          <path d="M42 72 Q60 86 78 72" stroke="#333" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <circle cx="34" cy="66" r="6" fill="#ff9f9f" opacity="0.7"/>
+          <circle cx="86" cy="66" r="6" fill="#ff9f9f" opacity="0.7"/>
+        </svg>
+        <span class="player-label">YOU</span>
+      </div>
+    </div>
+
+    <div id="startScreen" class="overlay">
+      <h1>Snake Battle Typing!</h1>
+      <p class="tagline">The silly snakes are coming. Type their letters to stop them!</p>
+      <ol class="howto">
+        <li>Look at the big letters on the snake.</li>
+        <li>Type the letters on your keyboard, one by one.</li>
+        <li>Finish the word to send the snake away. Hooray!</li>
+      </ol>
+      <p class="gentle-note">Start easy with single letters. You can do it!</p>
+      <button id="startBtn" class="big-btn" type="button">Start Playing</button>
+    </div>
+
+    <div id="levelBanner" class="level-banner hidden" aria-live="polite"></div>
+
+    <div id="pauseScreen" class="overlay hidden">
+      <h2>Taking a little rest</h2>
+      <p>The snakes are waiting patiently.</p>
+      <button id="resumeBtn" class="big-btn" type="button">Keep Playing</button>
+    </div>
+
+    <div id="restScreen" class="overlay hidden">
+      <h2>Great trying, superstar!</h2>
+      <p id="restMessage">You did a wonderful job practicing your typing.</p>
+      <p class="rest-stats">Score: <span id="finalScore">0</span> &middot; Stars: <span id="finalStars">0</span> &middot; Level reached: <span id="finalLevel">1</span></p>
+      <button id="playAgainBtn" class="big-btn" type="button">Play Again</button>
+    </div>
+  </section>
+
+  <p id="messageBar" class="message-bar" aria-live="polite">Press Start, then type the letters you see!</p>
+
+  <section id="keyboardSection" class="keyboard-section" aria-label="On-screen keyboard">
+    <p class="keyboard-hint">Next key to press: <strong id="nextKeyHint">—</strong></p>
+    <div id="onscreenKeyboard" class="onscreen-keyboard"></div>
+  </section>
+
+  <footer class="game-footer">
+    <p>Open-source typing game for kids, built for <a href="https://poidh.xyz/base/bounty/1573">poidh bounty #1573</a>.</p>
+  </footer>
+</main>
+<script src="game.js"></script>
+</body>
+</html>
