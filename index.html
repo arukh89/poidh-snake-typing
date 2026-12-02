@@ -25,6 +25,7 @@
     <div class="hud-buttons">
       <button id="pauseBtn" class="small-btn" type="button" disabled>Pause</button>
       <button id="soundBtn" class="small-btn" type="button" aria-pressed="true">Sound: On</button>
+      <button id="voiceBtn" class="small-btn" type="button" aria-pressed="true">Voice: On</button>
       <button id="keyboardBtn" class="small-btn" type="button" aria-pressed="true">Keys: Show</button>
     </div>
   </header>
@@ -82,7 +83,7 @@
   <p id="messageBar" class="message-bar" aria-live="polite">Press Start, then type the letters you see!</p>
 
   <section id="keyboardSection" class="keyboard-section" aria-label="On-screen keyboard">
-    <p class="keyboard-hint">Next key to press: <strong id="nextKeyHint">—</strong></p>
+    <p class="keyboard-hint">Next key to press: <strong id="nextKeyHint">—</strong><span id="fingerHint"></span></p>
     <div id="onscreenKeyboard" class="onscreen-keyboard"></div>
   </section>
 

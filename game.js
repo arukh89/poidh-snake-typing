@@ -6,6 +6,7 @@
    faster snakes, and a boss snake every 5 levels. */
 
 const WORD_POOLS = {
+  firstKeys: ["f", "j"],
   letters: "asdfghjkl".split(""),
   twoLetter: ["go", "hi", "up", "me", "we", "do", "so", "be", "it", "am", "an", "at", "in", "on", "my", "ox"],
   threeLetter: ["cat", "dog", "sun", "egg", "pig", "bee", "ant", "fox", "cow", "hen", "bus", "red", "big", "fun", "run", "hop", "map", "cup", "top", "jam"],
@@ -62,8 +63,34 @@ const state = {
   freezeUntil: 0,
   defeatCount: 0,
   soundOn: true,
+  voiceOn: true,
+  lastSpoken: "",
   transitionUntil: 0
 };
+
+const FINGERS = {
+  a: "left pinky finger", q: "left pinky finger", z: "left pinky finger",
+  s: "left ring finger", w: "left ring finger", x: "left ring finger",
+  d: "left middle finger", e: "left middle finger", c: "left middle finger",
+  f: "left pointer finger", r: "left pointer finger", v: "left pointer finger",
+  g: "left pointer finger", t: "left pointer finger", b: "left pointer finger",
+  h: "right pointer finger", y: "right pointer finger", n: "right pointer finger",
+  j: "right pointer finger", u: "right pointer finger", m: "right pointer finger",
+  k: "right middle finger", i: "right middle finger",
+  l: "right ring finger", o: "right ring finger", p: "right pinky finger"
+};
+
+function speakKey(key) {
+  if (!state.voiceOn || !key || !("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const finger = FINGERS[key] || "finger";
+    const utter = new SpeechSynthesisUtterance(key.toUpperCase() + ". " + finger + ".");
+    utter.rate = 0.95;
+    utter.pitch = 1.1;
+    window.speechSynthesis.speak(utter);
+  } catch (e) { /* voice is a bonus; never break the game */ }
+}
 
 const els = {};
 let audioCtx = null;
@@ -82,12 +109,14 @@ function init() {
   els.heartsValue = $("heartsValue");
   els.messageBar = $("messageBar");
   els.nextKeyHint = $("nextKeyHint");
+  els.fingerHint = $("fingerHint");
   els.startScreen = $("startScreen");
   els.pauseScreen = $("pauseScreen");
   els.restScreen = $("restScreen");
   els.levelBanner = $("levelBanner");
   els.pauseBtn = $("pauseBtn");
   els.soundBtn = $("soundBtn");
+  els.voiceBtn = $("voiceBtn");
   els.keyboardBtn = $("keyboardBtn");
   els.keyboardSection = $("keyboardSection");
   els.onscreenKeyboard = $("onscreenKeyboard");
@@ -103,6 +132,7 @@ function init() {
   $("resumeBtn").addEventListener("click", togglePause);
   els.pauseBtn.addEventListener("click", togglePause);
   els.soundBtn.addEventListener("click", toggleSound);
+  els.voiceBtn.addEventListener("click", toggleVoice);
   els.keyboardBtn.addEventListener("click", toggleKeyboard);
   document.addEventListener("keydown", onKeyDown);
 }
@@ -111,10 +141,10 @@ function init() {
 
 function getWordForLevel(level) {
   let pool;
-  if (level <= 1) pool = WORD_POOLS.letters;
-  else if (level === 2) pool = WORD_POOLS.twoLetter;
-  else if (level === 3) pool = WORD_POOLS.threeLetter;
-  else if (level === 4) pool = WORD_POOLS.fourFive;
+  if (level <= 1) pool = WORD_POOLS.firstKeys;
+  else if (level === 2) pool = WORD_POOLS.letters;
+  else if (level === 3) pool = WORD_POOLS.twoLetter;
+  else if (level === 4) pool = WORD_POOLS.threeLetter;
   else if (level === 5) pool = WORD_POOLS.fourFive;
   else if (level <= 7) pool = WORD_POOLS.fourFive.concat(WORD_POOLS.longWords.slice(0, 6));
   else pool = WORD_POOLS.longWords;
@@ -270,7 +300,15 @@ function refreshTargetHighlight() {
   }
   const nextKey = target ? target.word[target.progress] : null;
   els.nextKeyHint.textContent = nextKey ? nextKey.toUpperCase() : "—";
+  if (els.fingerHint) {
+    els.fingerHint.textContent = nextKey ? " (" + (FINGERS[nextKey] || "finger") + ")" : "";
+  }
   highlightKeyboardKey(nextKey);
+  const spokenMark = target ? target.id + ":" + target.progress : "";
+  if (state.playing && !state.paused && nextKey && spokenMark !== state.lastSpoken) {
+    state.lastSpoken = spokenMark;
+    speakKey(nextKey);
+  }
 }
 
 function defeatSnake(snake) {
@@ -433,6 +471,15 @@ function toggleSound() {
   els.soundBtn.textContent = state.soundOn ? "Sound: On" : "Sound: Off";
   els.soundBtn.setAttribute("aria-pressed", String(state.soundOn));
   if (state.soundOn) ensureAudio();
+}
+
+function toggleVoice() {
+  state.voiceOn = !state.voiceOn;
+  els.voiceBtn.textContent = state.voiceOn ? "Voice: On" : "Voice: Off";
+  els.voiceBtn.setAttribute("aria-pressed", String(state.voiceOn));
+  if (!state.voiceOn && "speechSynthesis" in window) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
 }
 
 function toggleKeyboard() {
